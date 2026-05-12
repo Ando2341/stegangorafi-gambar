@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Steganography Tool - Embedding</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.05em;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <div class="max-w-4xl mx-auto p-8">
+        <h1 class="hero-title text-center text-4xl font-bold text-gray-900 mb-8 tracking-wide">Image Steganography</h1>
+
+        <div class="flex border-b mb-6">
+            <button class="py-2 px-4 text-sm font-medium text-gray-700 border-b-2 border-green-600">Embedding</button>
+            <a href="{{ url_for('ekstrak') }}" class="py-2 px-4 text-sm font-medium text-gray-500 hover:text-gray-700">Extracting</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="space-y-4 mt-6">
+              {% for category, msg in messages %}
+                <div class="animate-fade-in flex items-center justify-between px-4 py-3 rounded-lg shadow-md
+                            {{ 'bg-red-100 text-red-800 border border-red-300' if category == 'error' else 'bg-green-100 text-green-800 border border-green-300' }}">
+                  <div class="flex items-center gap-2">
+                    <span class="material-icons text-xl">
+                      {{ 'error_outline' if category == 'error' else 'check_circle' }}
+                    </span>
+                    <span class="font-medium">{{ msg }}</span>
+                  </div>
+                  <button onclick="this.parentElement.remove()" class="text-sm text-gray-500 hover:text-gray-700">
+                    ✕
+                  </button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form class="mt-8 space-y-6" action="{{ url_for('embedding') }}" method="POST" enctype="multipart/form-data">
+            <div>
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">Choose Cover Image</h2>
+                <input type="file" name="cover" accept=".png,.webp,.bmp" required
+                       class="block w-full text-sm text-gray-700 border border-gray-300 rounded-lg cursor-pointer focus:outline-none focus:ring-green-500 focus:border-green-500" />
+                <p class="text-sm text-gray-500 mt-1">Supported formats: PNG, WEBP (Lossless), BMP</p>
+            </div>
+
+            <div>
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">Secret Message</h2>
+                <textarea id="messageInput" name="message"
+                          class="w-full h-32 p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"
+                          placeholder="Enter secret message here" required></textarea>
+                <p id="charCount" class="text-sm text-gray-600 mt-1">0 characters</p>
+            </div>
+
+            <div>
+                <button type="submit"
+                        class="bg-green-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    Embed
+                </button>
+            </div>
+        </form>
+
+        {% if stego %}
+        <div class="mt-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4 border-b pb-2">Hasil Embedding</h2>
+            
+            <div class="mt-4">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Metrik Kualitas</h3>
+                <div class="grid grid-cols-2 gap-4 text-gray-700">
+                    <div class="bg-gray-50 p-3 rounded-lg border">
+                        <span class="block text-sm text-gray-500">MSE (Mean Squared Error)</span>
+                        <span class="text-xl font-medium text-gray-900">{{ mse_val }}</span>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg border">
+                        <span class="block text-sm text-gray-500">PSNR (Peak Signal-to-Noise Ratio)</span>
+                        <span class="text-xl font-medium text-gray-900">{{ psnr_val }} dB</span>
+                    </div>
+                    <!-- <div class="bg-gray-50 p-3 rounded-lg border">
+                        <span class="block text-sm text-gray-500">Waktu Penyisipan</span>
+                        <span class="text-xl font-medium text-gray-900">{{ execution_time }} detik</span>
+                    </div> -->
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Informasi Blok & Kapasitas</h3>
+                <div class="text-gray-700 space-y-2 bg-gray-50 p-4 rounded-lg border">
+                    <p><strong>Total Blok Citra (8x8):</strong> {{ stats.total_blocks }}</p>
+                    <hr class="my-2">
+                    
+                    <h4 class="font-semibold text-gray-800">Distribusi Kelayakan (Total Blok):</h4>
+                    <ul class="list-disc list-inside pl-4">
+                        <li>Blok Sangat Layak (Skor &gt;= {{ VERY_SUITABLE_THRESHOLD }}): <span class="font-bold text-green-700">{{ stats.total_very_suitable }}</span></li>
+                        <li>Blok Layak ({{ SUITABILITY_THRESHOLD }} &lt;= Skor &lt; {{ VERY_SUITABLE_THRESHOLD }}): <span class="font-bold text-yellow-700">{{ stats.total_suitable }}</span></li>
+                        <li>Blok Tidak Layak (Skor &lt; {{ SUITABILITY_THRESHOLD }}): <span class="font-bold text-red-700">{{ stats.total_not_suitable }}</span></li>
+                    </ul>
+                    <hr class="my-2">
+
+                    <h4 class="font-semibold text-gray-800">Statistik Penyisipan:</h4>
+                    <p><strong>Total Kapasitas (dari blok layak + sangat layak):</strong> {{ available_bits }} bits ({{ available_bits // 8}} karakter)</p>
+                    <p><strong>Bit Pesan Disisipkan:</strong> {{ bits_embedded }} bits</p>
+                    <p><strong>Persentase Kapasitas Terpakai:</strong> {{ payload_percent }}%</p>
+                    <hr class="my-2">
+                    
+                    <h4 class="font-semibold text-gray-800">Blok yang Digunakan (Total: {{ used_blocks }}):</h4>
+                    <ul class="list-disc list-inside pl-4">
+                        <li>Blok Sangat Layak digunakan: <span class="font-bold">{{ stats.used_very_suitable }}</span></li>
+                        <li>Blok Layak digunakan: <span class="font-bold">{{ stats.used_suitable }}</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <a href="{{ url_for('download_file', filename=stego) }}"
+                   class="inline-flex items-center gap-2 bg-blue-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-blue-700 transition focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                   <span class="material-icons text-xl">download</span>
+                    Download Stego Image
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        </div>
+
+    <script>
+        const messageInput = document.getElementById("messageInput");
+        const charCount = document.getElementById("charCount");
+
+        messageInput.addEventListener("input", () => {
+            const length = messageInput.value.length;
+            charCount.textContent = `${length} characters`;
+        });
+    </script>
+</body>
+</html>

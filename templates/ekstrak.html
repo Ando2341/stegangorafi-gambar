@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Steganography Tool - Extracting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.05em;
+        }
+        .result-box {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: .375rem;
+            padding: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <div class="max-w-4xl mx-auto p-8">
+        <!-- Judul -->
+        <h1 class="hero-title text-center text-4xl font-bold text-gray-900 mb-8 tracking-wide">Image Steganography</h1>
+
+        <!-- Navbar -->
+        <div class="flex border-b">
+            <a href="/embedding" class="py-2 px-4 text-sm font-medium text-gray-500 hover:text-gray-700">Embedding</a>
+            <button class="py-2 px-4 text-sm font-medium text-gray-700 border-b-2 border-green-600">Extracting</button>
+        </div>
+
+        <!-- Form Extracting -->
+        <form class="mt-8 space-y-6" action="/ekstrak" method="POST" enctype="multipart/form-data">
+            <!-- Upload Stego Image -->
+            <div>
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">Choose Stego Image</h2>
+                <input type="file" name="stego" accept=".png,.webp,.bmp" required
+                    class="block w-full text-sm text-gray-700 border border-gray-300 rounded-lg cursor-pointer focus:outline-none focus:ring-green-500 focus:border-green-500" />
+                <p class="text-sm text-gray-500 mt-1">Supported formats: PNG, WEBP, BMP</p>
+            </div>
+
+            <!-- Submit -->
+            <div>
+                <button type="submit"
+                    class="bg-green-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    Extract
+                </button>
+            </div>
+        </form>
+
+        <!-- Hasil Ekstraksi -->
+        {% if message %}
+        <div class="mt-8">
+            <h2 class="text-lg font-semibold text-gray-800 mb-2">Extracted Secret Message</h2>
+            <div id="resultBox" class="result-box">{{ message }}</div>
+            <button onclick="copyText()"
+                    class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+                Copy
+            </button>
+        </div>
+        {% endif %}
+
+        <!-- Flash Message -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="space-y-4 mt-6">
+              {% for category, msg in messages %}
+                <div class="animate-fade-in flex items-center justify-between px-4 py-3 rounded-lg shadow-md
+                            {{ 'bg-red-100 text-red-800 border border-red-300' if category == 'error' else 'bg-green-100 text-green-800 border border-green-300' }}">
+                  <div class="flex items-center gap-2">
+                    <span class="material-icons text-xl">
+                      {{ 'error_outline' if category == 'error' else 'check_circle' }}
+                    </span>
+                    <span class="font-medium">{{ msg }}</span>
+                  </div>
+                  <button onclick="this.parentElement.remove()" class="text-sm text-gray-500 hover:text-gray-700">
+                    ✕
+                  </button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Copy Script -->
+    <script>
+        function copyText() {
+            const text = document.getElementById("resultBox").innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Text copied to clipboard!");
+            });
+        }
+    </script>
+</body>
+</html>
