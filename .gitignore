@@ -1,0 +1,75 @@
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ==========================================
+# Virtual Environment
+# ==========================================
+stego/
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+pyvenv.cfg
+
+# ==========================================
+# Flask
+# ==========================================
+instance/
+.webassets-cache
+*.log
+
+# ==========================================
+# Folder kerja aplikasi (gambar yang diunggah & hasil stego)
+# Dibuat otomatis oleh aplikasi saat runtime
+# ==========================================
+uploads/
+outputs/
+uploadss/
+outputss/
+
+# File stego yang dihasilkan
+stego_*.png
+stego_*.bmp
+stego_*.webp
+
+# ==========================================
+# Dataset / gambar uji (opsional — hapus baris ini bila ingin ikut di-commit)
+# ==========================================
+tests/
+test/
+
+# ==========================================
+# Environment variables
+# ==========================================
+.env
+.env.local
+
+# ==========================================
+# IDE / Editor
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ==========================================
+# OS
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+stegost.py
