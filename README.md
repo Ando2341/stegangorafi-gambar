@@ -279,12 +279,4 @@ setelah disisipi pesan:
 
 ---
 
-## 📝 Catatan
 
-- Folder `uploads/` dan `outputs/` dibuat otomatis dan tidak perlu ikut di-commit
-  (sudah diatur di `.gitignore`).
-- Aplikasi berjalan dalam mode `debug=True` — **matikan** sebelum dipakai di
-  lingkungan produksi.
-- Gambar contoh pada bagian [Contoh Hasil](#-contoh-hasil) tersimpan di
-  `assets/` dan dihasilkan langsung dari fungsi `encode_message()` aplikasi
-  ini terhadap gambar uji `lena.png` (512×512).
